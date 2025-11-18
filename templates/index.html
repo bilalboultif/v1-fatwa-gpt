@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}" dir="{% if lang == 'ar' %}rtl{% else %}ltr{% endif %}">
+<head>
+  <meta charset="UTF-8">
+  <title>{{ labels.title }}</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #f7f7f8;
+      margin: 0; padding: 0;
+      min-height: 100vh;
+    }
+    .chat-container {
+      max-width: 700px;
+      margin: 0 auto;
+      display: flex; flex-direction: column;
+      min-height: 100vh;
+      background: #fff;
+      box-shadow: 0 2px 8px #e0e0e0;
+    }
+    .chat-header {
+      padding: 24px;
+      background: #fff;
+      border-bottom: 1px solid #ececec;
+      text-align: center;
+    }
+    .chat-header h1 {
+      margin: 0;
+      font-size: 2em;
+      color: #10a37f;
+      letter-spacing: 1px;
+    }
+    .chat-area {
+      flex: 1;
+      padding: 24px 16px 100px 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+    .chat-bubble {
+      max-width: 80%;
+      margin-bottom: 18px;
+      padding: 16px 18px;
+      border-radius: 16px;
+      font-size: 1.08em;
+      line-height: 1.7;
+      box-shadow: 0 1px 4px #ececec;
+      word-break: break-word;
+    }
+    .user-bubble {
+      align-self: flex-end;
+      background: #e6f7f1;
+      color: #222;
+      border-bottom-right-radius: 4px;
+    }
+    .bot-bubble {
+      align-self: flex-start;
+      background: #f3f3f5;
+      color: #222;
+      border-bottom-left-radius: 4px;
+      position: relative;
+    }
+    .bot-bubble .cheikh {
+      color: #10a37f;
+      font-weight: bold;
+      margin-bottom: 4px;
+      display: block;
+    }
+    .bot-bubble .audio, .bot-bubble .video, .bot-bubble .source {
+      margin-top: 10px;
+    }
+    
+    /* Enhanced fatwa content styling */
+    .fatwa-content {
+      line-height: 1.8;
+    }
+    
+    .fatwa-header {
+      background: #e8f5e8;
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      border-left: 4px solid #10a37f;
+    }
+    
+    .fatwa-scholar {
+      color: #10a37f;
+      font-weight: 700;
+      font-size: 1.1em;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .fatwa-scholar::before {
+      content: "📚";
+      font-size: 1.2em;
+    }
+    
+    .fatwa-question {
+      background: #f8f9fa;
+      padding: 12px;
+      border-radius: 6px;
+      margin: 12px 0;
+      border-left: 3px solid #007bff;
+    }
+    
+    .fatwa-question-label {
+      color: #007bff;
+      font-weight: 600;
+      margin-bottom: 6px;
+      display: block;
+    }
+    
+    .fatwa-answer {
+      background: #fff;
+      padding: 16px;
+      border-radius: 8px;
+      margin: 16px 0;
+      border: 1px solid #e9ecef;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+    
+    .fatwa-answer-label {
+      color: #28a745;
+      font-weight: 600;
+      margin-bottom: 8px;
+      display: block;
+    }
+    
+    .fatwa-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid #e9ecef;
+      font-size: 0.9em;
+      color: #6c757d;
+    }
+    
+    .fatwa-meta-item {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    
+    .fatwa-meta-item::before {
+      font-size: 1.1em;
+    }
+    
+    .fatwa-date::before {
+      content: "📅";
+    }
+    
+    .fatwa-location::before {
+      content: "📍";
+    }
+    
+    .fatwa-source::before {
+      content: "🔗";
+    }
+    
+    .fatwa-quote {
+      background: #f8f9fa;
+      border-left: 4px solid #ffc107;
+      padding: 12px;
+      margin: 12px 0;
+      border-radius: 0 6px 6px 0;
+      position: relative;
+    }
+    
+    .fatwa-quote::before {
+      content: "💬";
+      position: absolute;
+      top: -8px;
+      left: 8px;
+      background: #fff;
+      padding: 2px 6px;
+      border-radius: 12px;
+      font-size: 0.8em;
+    }
+    
+    .fatwa-quote-content {
+      margin-top: 8px;
+      font-style: italic;
+      color: #495057;
+    }
+    
+    .fatwa-quote-content strong {
+      font-weight: 700;
+      color: #2c3e50;
+     
+    }
+    
+    .copy-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      margin-left: 4px;
+      font-size: 1em;
+      color: #10a37f;
+      vertical-align: middle;
+    }
+    
+    .copy-btn:active, .copy-btn:focus {
+      color: #388e3c;
+    }
+    
+    .typing { white-space: pre-line; }
+    .show-more-form {
+      text-align: center;
+      margin: 8px 0;
+    }
+    .show-more-btn {
+      background: #10a37f;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 24px;
+      font-size: 1em;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .show-more-btn.selected { background: #0e8c6b; }
+    .show-more-btn:hover { background: #0e8c6b; }
+    .chat-input-area {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      background: #fff;
+      border-top: 1px solid #ececec;
+      padding: 18px 0;
+      z-index: 10;
+    }
+    .chat-input-inner {
+      max-width: 700px;
+      margin: 0 auto;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .chat-input-area input[type=text] {
+      flex: 1;
+      padding: 12px 16px;
+      font-size: 1.1em;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      outline: none;
+      background: #f7f7f8;
+    }
+    .chat-input-area button {
+      padding: 12px 28px;
+      font-size: 1.1em;
+      background: #10a37f;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .chat-input-area button:hover { background: #0e8c6b; }
+    @media (max-width: 800px) {
+      .chat-container, .chat-input-inner { max-width: 100%; }
+    }
+    
+    /* Loading animation */
+    .loading-dots {
+      display: inline-block;
+      animation: loading-dots 1.5s infinite;
+    }
+    
+    @keyframes loading-dots {
+      0%, 20% { opacity: 0; }
+      50% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+    
+    .loading-dots::after {
+      content: '';
+      animation: dots 1.5s infinite;
+    }
+    
+    @keyframes dots {
+      0%, 20% { content: ''; }
+      40% { content: '.'; }
+      60% { content: '..'; }
+      80%, 100% { content: '...'; }
+    }
+    
+    .ayah-highlight {
+      background: #000;
+      border-left: 3px solid #00bcd4;
+      padding: 2px 6px;
+      margin: 2px 0;
+      border-radius: 4px;
+      display: inline-block;
+      font-weight: bold;
+      color: #ffe066;
+    }
+    .hadith-highlight {
+      background: #fffde7;
+      border-left: 3px solid #ffc107;
+      padding: 2px 6px;
+      margin: 2px 0;
+      border-radius: 4px;
+      display: inline-block;
+      font-weight: bold;
+    }
+    .surah-highlight {
+      background: #f3e5f5;
+      border-left: 3px solid #8e24aa;
+      padding: 2px 6px;
+      margin: 2px 0;
+      border-radius: 4px;
+      display: inline-block;
+    }
+    .num-highlight {
+      color: #1976d2;
+      font-weight: bold;
+    }
+    @media (max-width: 600px) {
+      .ayah-highlight, .hadith-highlight, .surah-highlight {
+        display: block;
+        margin: 6px 0;
+        background-color: #f0f0f0;
+        color: #10a37f; 
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="chat-container">
+    <div class="chat-header">
+      <h1>{{ labels.title }}</h1>
+    </div>
+
+    <div class="chat-area" id="chat-area">
+      {% for turn in chat_history %}
+        {% if turn.user %}
+          <div class="chat-bubble user-bubble">{{ turn.user }}</div>
+        {% elif turn.bot %}
+          {% set orig_question = (loop.index0 > 0 and chat_history[loop.index0-1].user) or '' %}
+          {% if turn.bot.type == "questions" %}
+            <div class="chat-bubble bot-bubble" style="font-weight:bold; color:#10a37f;">
+              {{ labels.do_you_mean }}
+            </div>
+            {% for q in turn.bot.questions %}
+              <form method="post" style="margin-bottom:10px;">
+                <input type="hidden" name="question" value="{{ orig_question }}">
+                <input type="hidden" name="lang" value="{{ lang }}">
+                <input type="hidden" name="selected_id" value="{{ q.id }}">
+                {% if turn.bot.selected_cheikh %}
+                  <input type="hidden" name="cheikh" value="{{ turn.bot.selected_cheikh }}">
+                {% endif %}
+                <button type="button" class="show-more-btn question-btn" style="width:100%; text-align:left;"
+                  data-question="{{ orig_question }}" 
+                  data-lang="{{ lang }}" 
+                  data-selected-id="{{ q.id }}"
+                  data-cheikh="{{ turn.bot.selected_cheikh or '' }}">
+                  <span style="color:#10a37f; font-weight:bold;">{{ labels.cheikh }}: {{ q.cheikh }}</span><br>
+                  {{ q.question }}
+                </button>
+              </form>
+            {% endfor %}
+            {% if turn.bot.has_more %}
+              <div class="show-more-form chat-bubble bot-bubble">
+                <form method="post">
+                  <input type="hidden" name="question" value="{{ orig_question }}">
+                  <input type="hidden" name="lang" value="{{ lang }}">
+                  <input type="hidden" name="page" value="{{ turn.bot.page + 1 }}">
+                  {% if turn.bot.selected_cheikh %}
+                    <input type="hidden" name="cheikh" value="{{ turn.bot.selected_cheikh }}">
+                  {% endif %}
+                  <button type="submit" class="show-more-btn">{{ labels.show_more }}</button>
+                </form>
+              </div>
+            {% endif %}
+            {% if turn.bot.cheikh_counts and turn.bot.cheikh_counts|length > 1 %}
+              <div class="show-more-form chat-bubble bot-bubble">
+                <div style="margin-bottom:6px; font-weight:bold; color:#10a37f;">
+                  {{ labels.select_cheikh }}
+                </div>
+                <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:center;">
+                  {% for c, cnt in turn.bot.cheikh_counts %}
+                    <button type="button" 
+                      class="show-more-btn cheikh-btn {% if turn.bot.selected_cheikh == c %}selected{% endif %}"
+                      data-question="{{ orig_question }}"
+                      data-lang="{{ lang }}"
+                      data-cheikh="{{ c }}">
+                      {{ c }} ({{ cnt }})
+                    </button>
+                  {% endfor %}
+                </div>
+              </div>
+            {% endif %}
+          {% elif turn.bot.type == "answer" and turn.bot.fatwa %}
+            <div class="chat-bubble bot-bubble">
+              <div class="fatwa-content">
+                <div class="fatwa-header">
+                  
+                  <svg xmlns="http://www.w3.org/2000/svg" width="180" height="40">
+                    <rect rx="20" ry="20" width="180" height="40" fill="#f0f0f0" stroke="#ccc" />
+                    <text x="90" y="25" text-anchor="middle" font-family="Amiri, serif" font-size="16" fill="#333">
+                      📚 {{ turn.bot.fatwa.cheikh }}
+                    </text>
+                  </svg>
+                  
+                </div>
+                
+                <div class="fatwa-question">
+                  <span class="fatwa-question-label">{{ labels.question }}:</span>
+                  {{ turn.bot.fatwa.question }}
+                </div>
+                
+                <div class="fatwa-answer">
+                  <span class="fatwa-answer-label">{{ labels.answer }}:</span>
+                  <div class="fatwa-quote-content">
+                    {{ turn.bot.fatwa.answer|safe }}
+                  </div>
+                  <button class="copy-btn" data-text="{{ turn.bot.fatwa.answer|striptags }}">📋 Copy Answer</button>
+                </div>
+                
+                {% if turn.bot.fatwa.audio_url and turn.bot.fatwa.audio_url != "null" %}
+                  <div class="audio">
+                    <audio controls>
+                      <source src="{{ turn.bot.fatwa.audio_url }}" type="audio/mpeg">
+                      Your browser does not support the audio element.
+                    </audio>
+                  </div>
+                {% endif %}
+                
+                {% if turn.bot.fatwa.video_url and turn.bot.fatwa.video_url != "null" %}
+                  <div class="video">
+                    <iframe width="320" height="180" src="{{ turn.bot.fatwa.video_url }}"
+                      frameborder="0" allowfullscreen></iframe>
+                  </div>
+                {% endif %}
+                
+                <div class="fatwa-meta">
+                  {% if turn.bot.fatwa.source_url %}
+                    <div class="fatwa-meta-item fatwa-source">
+                      <a href="{{ turn.bot.fatwa.source_url }}" target="_blank">{{ labels.source }}</a>
+                    </div>
+                  {% endif %}
+                  {% if turn.bot.fatwa.date %}
+                    <div class="fatwa-meta-item fatwa-date">{{ turn.bot.fatwa.date }}</div>
+                  {% endif %}
+                  {% if turn.bot.fatwa.location %}
+                    <div class="fatwa-meta-item fatwa-location">{{ turn.bot.fatwa.location }}</div>
+                  {% endif %}
+                </div>
+                
+                <div style="margin-top: 16px; padding: 12px; background: #f8f9fa; border-radius: 6px; font-style: italic; color: #6c757d;">
+                  {% if lang == 'ar' %}
+                    أخبرني إذا كنت بحاجة إلى فتوى أخرى
+                  {% else %}
+                    Let me know if you need another fatwa
+                  {% endif %}
+                </div>
+              </div>
+              
+              <!-- Scholar filter buttons after answer -->
+              <div class="show-more-form" style="margin-top: 16px;">
+                <div style="margin-bottom: 8px; font-weight: bold; color: #10a37f;">
+                  {{ labels.select_cheikh }}
+                </div>
+                <div style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;">
+                  <button type="button" 
+                    class="show-more-btn cheikh-btn"
+                    data-question="{{ orig_question }}"
+                    data-lang="{{ lang }}"
+                    data-cheikh="farkous">
+                    farkous (9)
+                  </button>
+                  <button type="button" 
+                    class="show-more-btn cheikh-btn"
+                    data-question="{{ orig_question }}"
+                    data-lang="{{ lang }}"
+                    data-cheikh="fawzan">
+                    fawzan (13)
+                  </button>
+                  <button type="button" 
+                    class="show-more-btn cheikh-btn"
+                    data-question="{{ orig_question }}"
+                    data-lang="{{ lang }}"
+                    data-cheikh="ibnbaz">
+                    ibnbaz (5)
+                  </button>
+                  <button type="button" 
+                    class="show-more-btn cheikh-btn"
+                    data-question="{{ orig_question }}"
+                    data-lang="{{ lang }}"
+                    data-cheikh="ibnothaymin">
+                    ibnothaymin (4)
+                  </button>
+                  <button type="button" 
+                    class="show-more-btn cheikh-btn"
+                    data-question="{{ orig_question }}"
+                    data-lang="{{ lang }}"
+                    data-cheikh="rabia">
+                    rabia (4)
+                  </button>
+                </div>
+              </div>
+            </div>
+          {% endif %}
+        {% endif %}
+      {% endfor %}
+    </div>
+
+    <form method="post" class="chat-input-area">
+      <div class="chat-input-inner">
+        <input type="text" name="question" placeholder="{{ labels.placeholder }}" required autocomplete="off">
+        <input type="hidden" name="lang" value="{{ lang }}">
+        <input type="hidden" name="page" value="0">
+        <button type="submit">{{ labels.search }}</button>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    // Auto-scroll to bottom after page load
+    window.onload = function() {
+      const chatArea = document.getElementById("chat-area");
+      if (chatArea) {
+        chatArea.scrollTop = chatArea.scrollHeight;
+      }
+      
+      // Process all fatwa content to format delimited text
+      processFatwaContent();
+    };
+
+    // Function to process all fatwa content and apply formatting
+    function processFatwaContent() {
+      // Find all fatwa quote content elements
+      const fatwaContents = document.querySelectorAll('.fatwa-quote-content');
+      
+      fatwaContents.forEach(element => {
+        element.classList.add('processed');
+      });
+    }
+
+    // Copy text to clipboard function
+    function copyToClipboard(text) {
+      navigator.clipboard.writeText(text).then(function() {
+        // Show a temporary success message
+        const toast = document.createElement('div');
+        toast.style.cssText = `
+          position: fixed;
+          top: 20px;
+          right: 20px;
+          background: #28a745;
+          color: white;
+          padding: 12px 20px;
+          border-radius: 6px;
+          z-index: 1000;
+          font-size: 14px;
+          box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        `;
+        toast.textContent = 'Copied to clipboard!';
+        document.body.appendChild(toast);
+        
+        setTimeout(() => {
+          toast.remove();
+        }, 2000);
+      }).catch(function(err) {
+        console.error('Failed to copy text: ', err);
+      });
+    }
+
+    // Function to make text bold between specific delimiters
+    function formatDelimitedText(text) {
+      if (!text) return text;
+      
+      // Define delimiters and their replacements
+      const delimiters = [
+        { start: '«', end: '»', tag: 'strong' },
+        { start: 'ـ', end: 'ـ', tag: 'strong' },
+       { start: '(', end: ')', tag: 'strong' },
+        { start: '((', end: '))', tag: 'strong' },
+        { start: '[', end: ']', tag: 'strong' },
+        { start: '<', end: '>', tag: 'strong' },
+      ];
+      
+      let formattedText = text;
+      
+      // Process each delimiter type
+      delimiters.forEach(delimiter => {
+        const regex = new RegExp(
+          escapeRegExp(delimiter.start) + '([^' + escapeRegExp(delimiter.end) + ']*)' + escapeRegExp(delimiter.end), 
+          'g'
+        );
+        
+        formattedText = formattedText.replace(regex, (match, content) => {
+          return `<${delimiter.tag}>${delimiter.start}${content}${delimiter.end}</${delimiter.tag}>`;
+        });
+      });
+      
+      // Ayat: #...#
+      formattedText = formattedText.replace(/#([^#]+)#/g, (match, ayah) =>
+        `<span class="ayah-highlight">${ayah}</span>`
+      );
+      
+      return formattedText;
+    }
+    
+    // Helper function to escape special regex characters
+    function escapeRegExp(string) {
+      return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+
+    // Handle copy button clicks
+    document.addEventListener('click', function(e) {
+      if (e.target.classList.contains('copy-btn')) {
+        const textToCopy = e.target.getAttribute('data-text');
+        if (textToCopy) {
+          copyToClipboard(textToCopy);
+        }
+      }
+    });
+
+    // Handle scholar filter clicks
+    document.addEventListener('click', function(e) {
+      if (e.target.classList.contains('cheikh-btn')) {
+        e.preventDefault();
+        const question = e.target.dataset.question;
+        const lang = e.target.dataset.lang;
+        const cheikh = e.target.dataset.cheikh;
+        
+        onScholarClick(question, lang, cheikh);
+      }
+      
+      if (e.target.classList.contains('question-btn')) {
+        e.preventDefault();
+        const question = e.target.dataset.question;
+        const lang = e.target.dataset.lang;
+        const selectedId = e.target.dataset.selectedId;
+        const cheikh = e.target.dataset.cheikh;
+        
+        onQuestionClick(question, lang, selectedId, cheikh);
+      }
+    });
+
+    function onScholarClick(question, lang, selectedScholar) {
+      // Show loading state
+      const loadingDiv = document.createElement('div');
+      loadingDiv.className = 'chat-bubble bot-bubble';
+      loadingDiv.innerHTML = '<div style="text-align: center; color: #10a37f;">🔍 Searching<span class="loading-dots"></span></div>';
+      document.getElementById('chat-area').appendChild(loadingDiv);
+      
+      // If question is empty, we're showing all fatwas from this scholar
+      const isScholarOnly = !question || question.trim() === '';
+      const searchQuery = isScholarOnly ? selectedScholar : question;
+      
+      // Choose the appropriate endpoint
+      const endpoint = isScholarOnly ? '/ajax-scholar' : '/ajax-filter';
+      const bodyData = isScholarOnly ? 
+        new URLSearchParams({
+          lang: lang,
+          cheikh: selectedScholar,
+          page: '0'
+        }) :
+        new URLSearchParams({
+          question: searchQuery,
+          lang: lang,
+          cheikh: selectedScholar,
+          page: '0'
+        });
+      
+      // Fetch new filtered questions for that scholar
+      fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: bodyData
+      })
+      .then(response => response.json())
+      .then(data => {
+        // Remove loading
+        loadingDiv.remove();
+        
+        // Add new user turn
+        const userDiv = document.createElement('div');
+        userDiv.className = 'chat-bubble user-bubble';
+        userDiv.textContent = searchQuery;
+        document.getElementById('chat-area').appendChild(userDiv);
+        
+        // Add new bot turn with filtered questions
+        const botDiv = document.createElement('div');
+        botDiv.innerHTML = renderQuestionsTurn(data);
+        document.getElementById('chat-area').appendChild(botDiv);
+        
+        // Process new content for formatting
+        processFatwaContent();
+        
+        // Scroll to bottom
+        const chatArea = document.getElementById('chat-area');
+        chatArea.scrollTop = chatArea.scrollHeight;
+      })
+      .catch(error => {
+        console.error('Error:', error);
+        loadingDiv.remove();
+      });
+    }
+
+    function onQuestionClick(question, lang, selectedId, cheikh) {
+      // Show loading state
+      const loadingDiv = document.createElement('div');
+      loadingDiv.className = 'chat-bubble bot-bubble';
+      loadingDiv.innerHTML = '<div style="text-align: center; color: #10a37f;">📖 Loading answer<span class="loading-dots"></span></div>';
+      document.getElementById('chat-area').appendChild(loadingDiv);
+      
+      // Fetch the answer for this question
+      fetch('/ajax-answer', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: new URLSearchParams({
+          question: question,
+          lang: lang,
+          selected_id: selectedId,
+          cheikh: cheikh || ''
+        })
+      })
+      .then(response => response.json())
+      .then(data => {
+        // Remove loading
+        loadingDiv.remove();
+        
+        // Add new user turn
+        const userDiv = document.createElement('div');
+        userDiv.className = 'chat-bubble user-bubble';
+        userDiv.textContent = question;
+        document.getElementById('chat-area').appendChild(userDiv);
+        
+        // Add new bot turn with answer
+        const botDiv = document.createElement('div');
+        botDiv.innerHTML = renderAnswerTurn(data);
+        document.getElementById('chat-area').appendChild(botDiv);
+        
+        // Process new content for formatting
+        processFatwaContent();
+        
+        // Scroll to bottom
+        const chatArea = document.getElementById('chat-area');
+        chatArea.scrollTop = chatArea.scrollHeight;
+      })
+      .catch(error => {
+        console.error('Error:', error);
+        loadingDiv.remove();
+      });
+    }
+
+    function renderQuestionsTurn(data) {
+      let html = '<div class="chat-bubble bot-bubble" style="font-weight:bold; color:#10a37f;">' + data.labels.do_you_mean + '</div>';
+      
+      data.questions.forEach(q => {
+        html += `
+          <form method="post" style="margin-bottom:10px;">
+            <input type="hidden" name="question" value="${data.orig_question}">
+            <input type="hidden" name="lang" value="${data.lang}">
+            <input type="hidden" name="selected_id" value="${q.id}">
+            ${data.selected_cheikh ? '<input type="hidden" name="cheikh" value="' + data.selected_cheikh + '">' : ''}
+            <button type="button" class="show-more-btn question-btn" style="width:100%; text-align:left;"
+              data-question="${data.orig_question}" 
+              data-lang="${data.lang}" 
+              data-selected-id="${q.id}"
+              data-cheikh="${data.selected_cheikh || ''}">
+              <span style="color:#10a37f; font-weight:bold;">${data.labels.cheikh}: ${q.cheikh}</span><br>
+              ${q.question}
+            </button>
+          </form>
+        `;
+      });
+      
+      if (data.has_more) {
+        html += `
+          <div class="show-more-form chat-bubble bot-bubble">
+            <form method="post">
+              <input type="hidden" name="question" value="${data.orig_question}">
+              <input type="hidden" name="lang" value="${data.lang}">
+              <input type="hidden" name="page" value="${data.page + 1}">
+              ${data.selected_cheikh ? '<input type="hidden" name="cheikh" value="' + data.selected_cheikh + '">' : ''}
+              <button type="submit" class="show-more-btn">${data.labels.show_more}</button>
+            </form>
+          </div>
+        `;
+      }
+      
+      if (data.cheikh_counts && data.cheikh_counts.length > 1) {
+        html += `
+          <div class="show-more-form chat-bubble bot-bubble">
+            <div style="margin-bottom:6px; font-weight:bold; color:#10a37f;">
+              ${data.labels.select_cheikh}
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:center;">
+        `;
+        
+        data.cheikh_counts.forEach(([cheikh, count]) => {
+          const selectedClass = data.selected_cheikh === cheikh ? 'selected' : '';
+          html += `
+            <button type="button" 
+              class="show-more-btn cheikh-btn ${selectedClass}"
+              data-question="${data.orig_question}"
+              data-lang="${data.lang}"
+              data-cheikh="${cheikh}">
+              ${cheikh} (${count})
+            </button>
+          `;
+        });
+        
+        html += '</div></div>';
+      }
+      
+      // Always show scholar buttons if we're in a scholar-only context (no original question)
+      if ((!data.orig_question || data.orig_question.trim() === '') && data.cheikh_counts && data.cheikh_counts.length === 1) {
+        html += `
+          <div class="show-more-form chat-bubble bot-bubble">
+            <div style="margin-bottom:6px; font-weight:bold; color:#10a37f;">
+              ${data.labels.select_cheikh}
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:center;">
+        `;
+        
+        // Show all available scholars with their counts
+        const allScholars = [
+          ['farkous', 9],
+          ['fawzan', 13], 
+          ['ibnbaz', 5],
+          ['ibnothaymin', 4],
+          ['rabia', 4]
+        ];
+        
+        allScholars.forEach(([cheikh, count]) => {
+          const selectedClass = data.selected_cheikh === cheikh ? 'selected' : '';
+          html += `
+            <button type="button" 
+              class="show-more-btn cheikh-btn ${selectedClass}"
+              data-question=""
+              data-lang="${data.lang}"
+              data-cheikh="${cheikh}">
+              ${cheikh} (${count})
+            </button>
+          `;
+        });
+        
+        html += '</div></div>';
+      }
+      
+      return html;
+    }
+
+    function renderAnswerTurn(data) {
+      let html = `
+        <div class="chat-bubble bot-bubble">
+          <div class="fatwa-content">
+            <div class="fatwa-header">
+              <div class="fatwa-scholar">${data.fatwa.cheikh}</div>
+            </div>
+            
+            <div class="fatwa-question">
+              <span class="fatwa-question-label">${data.labels.question}:</span>
+              ${data.fatwa.question}
+            </div>
+            
+            <div class="fatwa-answer">
+              <span class="fatwa-answer-label">${data.labels.answer}:</span>
+              <div class="fatwa-quote-content">
+                ${stylizeFatwaAnswer(data.fatwa.answer)}
+              </div>
+              <button class="copy-btn" data-text="${data.fatwa.answer.replace(/<[^>]*>/g, '')}">📋 Copy Answer</button>
+            </div>
+      `;
+      
+      if (data.fatwa.audio_url && data.fatwa.audio_url !== "null") {
+        html += `
+          <div class="audio">
+            <audio controls>
+              <source src="${data.fatwa.audio_url}" type="audio/mpeg">
+              Your browser does not support the audio element.
+            </audio>
+          </div>
+        `;
+      }
+      
+      if (data.fatwa.video_url && data.fatwa.video_url !== "null") {
+        html += `
+          <div class="video">
+            <iframe width="320" height="180" src="${data.fatwa.video_url}"
+              frameborder="0" allowfullscreen></iframe>
+          </div>
+        `;
+      }
+      
+      html += '<div class="fatwa-meta">';
+      
+      if (data.fatwa.source_url) {
+        html += `
+          <div class="fatwa-meta-item fatwa-source">
+            <a href="${data.fatwa.source_url}" target="_blank">${data.labels.source}</a>
+          </div>
+        `;
+      }
+      
+      if (data.fatwa.date) {
+        html += `
+          <div class="fatwa-meta-item fatwa-date">${data.fatwa.date}</div>
+        `;
+      }
+      
+      if (data.fatwa.location) {
+        html += `
+          <div class="fatwa-meta-item fatwa-location">${data.fatwa.location}</div>
+        `;
+      }
+      
+      html += '</div>';
+      
+      html += `
+        <div style="margin-top: 16px; padding: 12px; background: #f8f9fa; border-radius: 6px; font-style: italic; color: #6c757d;">
+      `;
+      
+      if (data.lang === 'ar') {
+        html += 'أخبرني إذا كنت بحاجة إلى فتوى أخرى';
+      } else {
+        html += 'Let me know if you need another fatwa';
+      }
+      
+      html += '</div></div>';
+      
+      // Add scholar filter buttons after answer
+      if (data.cheikh_counts && data.cheikh_counts.length > 0) {
+        html += `
+          <div class="show-more-form" style="margin-top: 16px;">
+            <div style="margin-bottom: 8px; font-weight: bold; color: #10a37f;">
+              ${data.labels.select_cheikh}
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;">
+        `;
+        data.cheikh_counts.forEach(([cheikh, count]) => {
+          html += `
+            <button type="button" 
+              class="show-more-btn cheikh-btn"
+              data-question="${data.orig_question || ''}"
+              data-lang="${data.lang}"
+              data-cheikh="${cheikh}">
+              ${cheikh} (${count})
+            </button>
+          `;
+        });
+        html += '</div></div>';
+      }
+      
+      html += '</div>';
+      return html;
+    }
+
+    // Stylize and add copy icon for Ayat, Hadith, Surah, and numbers
+    function stylizeFatwaAnswer(html) {
+      if (!html) return html;
+      // Ayat: #...#
+      html = html.replace(/#([^#]+)#/g, (match, ayah) =>
+        `<span class="ayah-highlight">${ayah}<button class="copy-btn" data-text="${ayah}" title="Copy ayah">📋</button></span>`
+      );
+      // Hadith/Mufassir: «..."
+      html = html.replace(/«([^»]+)»/g, (match, hadith) =>
+        `<span class="hadith-highlight">«${hadith}»<button class="copy-btn" data-text="${hadith}" title="Copy Hadith">📋</button></span>`
+      );
+      // Surah refs: [Surah ...]
+      html = html.replace(/\[([^\]]+)\]/g, (match, surah) =>
+        `<span class="surah-highlight">[${surah}]</span>`
+      );
+      // Numbers in (): (1), (2), etc.
+      html = html.replace(/\((\d+)\)/g, (match, num) =>
+        `<span class="num-highlight">(${num})</span>`
+      );
+      return html;
+    }
+
+    function processFatwaAnswers() {
+      document.querySelectorAll('.fatwa-answer').forEach(el => {
+        if (!el.classList.contains('styled')) {
+          el.innerHTML = stylizeFatwaAnswer(el.innerHTML);
+          el.classList.add('styled');
+        }
+      });
+    }
+
+    document.addEventListener('DOMNodeInserted', processFatwaAnswers);
+    document.addEventListener('click', function(e) {
+      if (e.target.classList.contains('copy-btn')) {
+        const text = e.target.getAttribute('data-text');
+        navigator.clipboard.writeText(text);
+        e.target.title = 'Copied!';
+        setTimeout(() => { e.target.title = 'Copy'; }, 1200);
+      }
+    });
+  </script>
+
+</body>
+</html>

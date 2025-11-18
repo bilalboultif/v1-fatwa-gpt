@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Format Performance Test - JSON vs TOON vs VSC</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .controls {
+            padding: 30px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .control-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        label {
+            font-weight: 600;
+            color: #495057;
+        }
+
+        select, input[type="number"] {
+            padding: 10px 15px;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        select:focus, input[type="number"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1em;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .content {
+            padding: 30px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        .format-card {
+            background: white;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+
+        .format-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.2);
+        }
+
+        .format-header {
+            padding: 20px;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .format-header h3 {
+            font-size: 1.5em;
+            margin-bottom: 5px;
+            color: #667eea;
+        }
+
+        .format-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            padding: 20px;
+            background: #f8f9fa;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            color: #6c757d;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 1.8em;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .stat-unit {
+            font-size: 0.9em;
+            color: #6c757d;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 30px;
+            background: #e9ecef;
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 15px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 0.9em;
+            transition: width 0.5s ease;
+        }
+
+        .format-preview {
+            padding: 20px;
+            background: #f8f9fa;
+            border-top: 1px solid #e9ecef;
+            max-height: 300px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85em;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            word-break: break-all;
+            color: #495057;
+        }
+
+        .timing-results {
+            padding: 30px;
+            background: #f8f9fa;
+            border-top: 1px solid #e9ecef;
+        }
+
+        .timing-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .timing-item {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .timing-item.fastest {
+            border-left-color: #28a745;
+            background: #f0fff4;
+        }
+
+        .timing-item h4 {
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .timing-time {
+            font-size: 2em;
+            font-weight: 700;
+            color: #667eea;
+            margin: 10px 0;
+        }
+
+        .timing-time.fastest {
+            color: #28a745;
+        }
+
+        .comparison-badge {
+            display: inline-block;
+            padding: 5px 10px;
+            background: #667eea;
+            color: white;
+            border-radius: 5px;
+            font-size: 0.85em;
+            margin-top: 10px;
+        }
+
+        .comparison-badge.best {
+            background: #28a745;
+        }
+
+        .comparison-badge.warning {
+            background: #ffc107;
+            color: #333;
+        }
+
+        .toggle-preview {
+            width: 100%;
+            padding: 10px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 0;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+
+        .toggle-preview:hover {
+            background: #764ba2;
+        }
+
+        .recommendation {
+            padding: 20px;
+            background: #e7f3ff;
+            border-left: 4px solid #2196F3;
+            margin-top: 20px;
+            border-radius: 8px;
+        }
+
+        .recommendation h4 {
+            color: #1976d2;
+            margin-bottom: 10px;
+        }
+
+        .recommendation p {
+            color: #0d47a1;
+            line-height: 1.6;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 8px 12px;
+            background: #667eea;
+            color: white;
+            border-radius: 5px;
+            font-size: 0.9em;
+            margin-right: 5px;
+            margin-bottom: 5px;
+        }
+
+        .badge.json {
+            background: #f57c00;
+        }
+
+        .badge.toon {
+            background: #1976d2;
+        }
+
+        .badge.vsc {
+            background: #388e3c;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .content {
+                grid-template-columns: 1fr;
+            }
+
+            .format-stats {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .status {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+            animation: pulse 2s infinite;
+        }
+
+        .status.loading {
+            background: #ffc107;
+        }
+
+        .status.complete {
+            background: #28a745;
+            animation: none;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>⚡ Format Performance Benchmark</h1>
+            <p>Compare loading speeds: JSON vs TOON vs VSC</p>
+        </div>
+
+        <div class="controls">
+            <div class="control-group">
+                <label for="iterations">Iterations:</label>
+                <input type="number" id="iterations" value="1000" min="100" max="100000">
+            </div>
+            <div class="control-group">
+                <label for="operation">Operation:</label>
+                <select id="operation">
+                    <option value="parse">Parse</option>
+                    <option value="search">Search</option>
+                    <option value="iterate">Iterate</option>
+                    <option value="random">Random Access</option>
+                </select>
+            </div>
+            <button onclick="runTests()">🚀 Run Benchmark</button>
+            <button onclick="resetResults()" style="background: #6c757d;">🔄 Reset</button>
+        </div>
+
+        <div class="content" id="content"></div>
+
+        <div class="timing-results">
+            <h3>📊 Benchmark Results</h3>
+            <div class="timing-grid" id="timingGrid"></div>
+            <div id="recommendation" class="hidden"></div>
+        </div>
+    </div>
+
+    <script>
+        let fileData = {
+            json: null,
+            toon: null,
+            vsc: null
+        };
+
+        // Load files
+        async function loadFiles() {
+            try {
+                const [jsonRes, toonRes, vscRes] = await Promise.all([
+                    fetch('./fatwa.json'),
+                    fetch('./fatwa.toon'),
+                    fetch('./fatwa.vsc')
+                ]);
+
+                fileData.json = await jsonRes.text();
+                fileData.toon = await toonRes.text();
+                fileData.vsc = await vscRes.text();
+
+                initializeUI();
+            } catch (e) {
+                console.log('Using local demo data...');
+                fileData.json = JSON.stringify([
+                    {"cheikh":"farkous","title":"القسمة","question":"...","answer":"الحمد لله..."},
+                    {"cheikh":"fawzan","title":"الصلاة","question":"...","answer":"..."}
+                ]);
+                fileData.toon = `fatwas\\[2\\]{cheikh,title,question,answer}:\nfarkous,القسمة,...,الحمد...\nfawzan,الصلاة,...,...`;
+                fileData.vsc = `farkous,القسمة,الحمد...\nfawzan,الصلاة,...`;
+                initializeUI();
+            }
+        }
+
+        function initializeUI() {
+            const content = document.getElementById('content');
+            const formats = ['json', 'toon', 'vsc'];
+            
+            content.innerHTML = formats.map(format => `
+                <div class="format-card">
+                    <div class="format-header">
+                        <h3><span class="badge ${format}">${format.toUpperCase()}</span></h3>
+                    </div>
+                    <div class="format-stats">
+                        <div class="stat">
+                            <div class="stat-label">File Size</div>
+                            <div class="stat-value" id="${format}-size">--</div>
+                            <div class="stat-unit">KB</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-label">Compression</div>
+                            <div class="stat-value" id="${format}-compression">--</div>
+                            <div class="stat-unit">vs JSON</div>
+                        </div>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="${format}-progress" style="width: 0%">0%</div>
+                    </div>
+                    <button class="toggle-preview" onclick="togglePreview('${format}')">👁️ Preview</button>
+                    <div class="format-preview hidden" id="${format}-preview"></div>
+                </div>
+            `).join('');
+
+            updateFileStats();
+        }
+
+        function updateFileStats() {
+            const jsonSize = (fileData.json.length / 1024).toFixed(2);
+            
+            document.getElementById('json-size').textContent = jsonSize;
+            document.getElementById('json-compression').textContent = '100%';
+            
+            const toonSize = (fileData.toon.length / 1024).toFixed(2);
+            const toonCompression = ((fileData.toon.length / fileData.json.length) * 100).toFixed(1);
+            document.getElementById('toon-size').textContent = toonSize;
+            document.getElementById('toon-compression').textContent = toonCompression + '%';
+            
+            const vscSize = (fileData.vsc.length / 1024).toFixed(2);
+            const vscCompression = ((fileData.vsc.length / fileData.json.length) * 100).toFixed(1);
+            document.getElementById('vsc-size').textContent = vscSize;
+            document.getElementById('vsc-compression').textContent = vscCompression + '%';
+            
+            const previews = {
+                json: fileData.json.substring(0, 300),
+                toon: fileData.toon.substring(0, 300),
+                vsc: fileData.vsc.substring(0, 300)
+            };
+            
+            Object.entries(previews).forEach(([format, preview]) => {
+                document.getElementById(`${format}-preview`).textContent = preview + '...';
+            });
+        }
+
+        function togglePreview(format) {
+            const preview = document.getElementById(`${format}-preview`);
+            preview.classList.toggle('hidden');
+        }
+
+        async function runTests() {
+            const iterations = parseInt(document.getElementById('iterations').value);
+            const operation = document.getElementById('operation').value;
+            
+            const results = {
+                json: 0,
+                toon: 0,
+                vsc: 0
+            };
+
+            try {
+                const jsonParsed = JSON.parse(fileData.json);
+                
+                // JSON Test
+                results.json = await measurePerformance(() => {
+                    for (let i = 0; i < iterations; i++) {
+                        performOperation(jsonParsed, operation, 'json');
+                    }
+                });
+                updateProgress('json', 100);
+
+                // TOON Test
+                results.toon = await measurePerformance(() => {
+                    for (let i = 0; i < iterations; i++) {
+                        parseTOON(fileData.toon);
+                        performOperation(parseTOON(fileData.toon), operation, 'toon');
+                    }
+                });
+                updateProgress('toon', 100);
+
+                // VSC Test
+                results.vsc = await measurePerformance(() => {
+                    for (let i = 0; i < iterations; i++) {
+                        parseVSC(fileData.vsc);
+                        performOperation(parseVSC(fileData.vsc), operation, 'vsc');
+                    }
+                });
+                updateProgress('vsc', 100);
+
+                displayResults(results, iterations, operation);
+            } catch (e) {
+                alert('Error during testing: ' + e.message);
+            }
+        }
+
+        function performOperation(data, operation, format) {
+            const arr = Array.isArray(data) ? data : Object.values(data);
+            
+            switch(operation) {
+                case 'parse':
+                    return arr.length;
+                case 'search':
+                    return arr.filter(item => {
+                        const str = JSON.stringify(item);
+                        return str.includes('الصلاة') || str.includes('إمام');
+                    }).length;
+                case 'iterate':
+                    return arr.reduce((acc, item) => acc + Object.keys(item).length, 0);
+                case 'random':
+                    return arr[Math.floor(Math.random() * arr.length)];
+            }
+        }
+
+        function parseTOON(toonData) {
+            const lines = toonData.trim().split('\n');
+            const headerLine = lines[0];
+            const dataLines = lines.slice(1);
+            
+            const headerMatch = headerLine.match(/\{([^}]+)\}/);
+            const keys = headerMatch ? headerMatch[1].split(',') : [];
+            
+            return dataLines.map(line => {
+                const values = line.split(',');
+                const obj = {};
+                keys.forEach((key, i) => {
+                    obj[key] = values[i] || '';
+                });
+                return obj;
+            });
+        }
+
+        function parseVSC(vscData) {
+            const lines = vscData.trim().split('\n');
+            return lines.map(line => {
+                const parts = line.split(',');
+                return {
+                    cheikh: parts[0] || '',
+                    title: parts[1] || '',
+                    content: parts[2] || ''
+                };
+            });
+        }
+
+        function measurePerformance(fn) {
+            return new Promise(resolve => {
+                setTimeout(() => {
+                    const start = performance.now();
+                    fn();
+                    const end = performance.now();
+                    resolve(end - start);
+                }, 0);
+            });
+        }
+
+        function updateProgress(format, percent) {
+            const progressBar = document.getElementById(`${format}-progress`);
+            progressBar.style.width = percent + '%';
+            progressBar.textContent = percent + '%';
+        }
+
+        function displayResults(results, iterations, operation) {
+            const fastest = Math.min(...Object.values(results));
+            const timingGrid = document.getElementById('timingGrid');
+            
+            timingGrid.innerHTML = Object.entries(results).map(([format, time]) => {
+                const isFastest = time === fastest;
+                const speedup = (results.json / time).toFixed(2);
+                return `
+                    <div class="timing-item ${isFastest ? 'fastest' : ''}">
+                        <h4>${format.toUpperCase()}</h4>
+                        <div class="timing-time ${isFastest ? 'fastest' : ''}">${time.toFixed(3)}ms</div>
+                        <div>Per iteration: ${(time / iterations).toFixed(4)}ms</div>
+                        <div>Speedup: ${speedup}x ${format === 'json' ? '' : 'vs JSON'}</div>
+                        ${isFastest ? '<span class="comparison-badge best">⭐ FASTEST</span>' : ''}
+                    </div>
+                `;
+            }).join('');
+
+            showRecommendation(results, operation);
+        }
+
+        function showRecommendation(results, operation) {
+            const fastest = Object.entries(results).reduce((a, b) => a[1] < b[1] ? a : b);
+            const recommendation = document.getElementById('recommendation');
+            
+            let advice = '';
+            if (fastest[0] === 'vsc') {
+                advice = '✅ VSC is the fastest format! Use it for real-time applications and high-frequency data access.';
+            } else if (fastest[0] === 'toon') {
+                advice = '✅ TOON provides a good balance between compression and performance.';
+            } else {
+                advice = '✅ JSON is most compatible but heavier. Consider VSC or TOON for performance optimization.';
+            }
+
+            recommendation.innerHTML = `
+                <h4>💡 Recommendation for ${operation} operation:</h4>
+                <p>${advice}</p>
+            `;
+            recommendation.classList.remove('hidden');
+        }
+
+        function resetResults() {
+            document.getElementById('timingGrid').innerHTML = '';
+            document.getElementById('recommendation').classList.add('hidden');
+            const formats = ['json', 'toon', 'vsc'];
+            formats.forEach(format => {
+                updateProgress(format, 0);
+            });
+        }
+
+        // Load files on page load
+        loadFiles();
+    </script>
+</body>
+</html>
